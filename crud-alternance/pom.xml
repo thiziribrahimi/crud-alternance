@@ -92,6 +92,7 @@
 						<configuration>
 							<inputSpec>${project.basedir}/src/main/resources/openapi.yaml</inputSpec>
 							<generatorName>spring</generatorName>
+							<cleanOutput>true</cleanOutput>
 							<apiPackage>com.recrutement.crud_alternance.api</apiPackage>
 							<modelPackage>com.recrutement.crud_alternance.dto</modelPackage>
 							<!-- TRÈS IMPORTANT : On ajoute "Dto" à la fin pour ne pas confondre avec notre Record Formation ! -->
@@ -99,6 +100,7 @@
 							<configOptions>
 								<interfaceOnly>true</interfaceOnly>
 								<useSpringBoot3>true</useSpringBoot3>
+								<useTags>true</useTags>
 							</configOptions>
 						</configuration>
 					</execution>

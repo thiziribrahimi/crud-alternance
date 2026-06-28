@@ -2,11 +2,13 @@ openapi: 3.0.3
 info:
   title: API Formations
   version: 1.0.0
+  description: API de gestion des formations pour création, consultation, modification et suppression.
 paths:
   /api/formations:
     get:
       tags: [Formations]
       summary: Liste toutes les formations
+      description: Retourne la liste complète des formations enregistrées.
       operationId: recupererToutes
       responses:
         '200':
@@ -17,16 +19,35 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Formation'
+              examples:
+                liste:
+                  summary: Exemple de liste
+                  value:
+                    - id: 1
+                      titre: Java Spring Boot
+                      dureeJours: 5
+                      dateDebut: '2026-09-01'
+                      estCertifiante: true
     post:
       tags: [Formations]
       summary: Créer une formation
+      description: Crée une nouvelle formation à partir des données fournies.
       operationId: creerFormation
       requestBody:
         required: true
+        description: Données de la formation à créer.
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/Formation'
+            examples:
+              creation:
+                summary: Exemple de création
+                value:
+                  titre: Architecture Hexagonale
+                  dureeJours: 3
+                  dateDebut: '2026-10-10'
+                  estCertifiante: false
       responses:
         '201':
           description: Créée
@@ -38,11 +59,13 @@ paths:
     get:
       tags: [Formations]
       summary: Récupérer par ID
+      description: Retourne une formation unique correspondant à l'identifiant.
       operationId: recupererParId
       parameters:
         - name: id
           in: path
           required: true
+          description: Identifiant unique de la formation.
           schema:
             type: integer
             format: int64
@@ -58,16 +81,19 @@ paths:
     put:
       tags: [Formations]
       summary: Modifier une formation
+      description: Met à jour une formation existante.
       operationId: modifierFormation
       parameters:
         - name: id
           in: path
           required: true
+          description: Identifiant unique de la formation à modifier.
           schema:
             type: integer
             format: int64
       requestBody:
         required: true
+        description: Nouvelles données de la formation.
         content:
           application/json:
             schema:
@@ -82,11 +108,13 @@ paths:
     delete:
       tags: [Formations]
       summary: Supprimer une formation
+      description: Supprime une formation existante par son identifiant.
       operationId: supprimerFormation
       parameters:
         - name: id
           in: path
           required: true
+          description: Identifiant unique de la formation à supprimer.
           schema:
             type: integer
             format: int64
@@ -97,16 +125,27 @@ components:
   schemas:
     Formation:
       type: object
+      description: Représente une formation proposée aux candidats.
       properties:
         id:
           type: integer
           format: int64
+          description: Identifiant technique de la formation.
+          example: 1
         titre:
           type: string
+          description: Titre lisible de la formation.
+          example: Java Spring Boot
         dureeJours:
           type: integer
+          description: Durée de la formation en jours.
+          example: 5
         dateDebut:
           type: string
           format: date
+          description: Date de démarrage de la session.
+          example: '2026-09-01'
         estCertifiante:
           type: boolean
+          description: Indique si la formation est certifiante.
+          example: true

@@ -1,62 +1,89 @@
 package com.recrutement.crud_alternance.controller;
 
+import com.recrutement.crud_alternance.api.FormationsApi;
+import com.recrutement.crud_alternance.dto.FormationDto;
 import com.recrutement.crud_alternance.domain.Formation;
 import com.recrutement.crud_alternance.domain.FormationUseCase;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-// Le Controller est un "Adaptateur Web". Il ne connaît QUE le UseCase et le Record métier.
 @RestController
-@RequestMapping("/api/formations")
-public class FormationController {
+public class FormationController implements FormationsApi {
 
     private final FormationUseCase formationUseCase;
 
-    // Spring injecte automatiquement notre UseCase ici
+   
     public FormationController(FormationUseCase formationUseCase) {
         this.formationUseCase = formationUseCase;
     }
 
-    @PostMapping
-    public ResponseEntity<Formation> creerFormation(@RequestBody Formation formation) {
-        Formation nouvelleFormation = formationUseCase.creerFormation(formation);
-        return new ResponseEntity<>(nouvelleFormation, HttpStatus.CREATED);
+    @Override
+    public ResponseEntity<FormationDto> creerFormation(@RequestBody FormationDto formationDto) {
+        Formation nouvelleFormation = formationUseCase.creerFormation(versDomaine(formationDto));
+        return ResponseEntity.status(201).body(versDto(nouvelleFormation));
     }
 
-    @GetMapping
-    public ResponseEntity<List<Formation>> recupererToutes() {
-        return ResponseEntity.ok(formationUseCase.recupererToutes());
+    @Override
+    public ResponseEntity<List<FormationDto>> recupererToutes() {
+        return ResponseEntity.ok(
+                formationUseCase.recupererToutes().stream().map(this::versDto).toList()
+        );
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Formation> recupererParId(@PathVariable Long id) {
+    @Override
+    public ResponseEntity<FormationDto> recupererParId(@PathVariable Long id) {
         return formationUseCase.recupererParId(id)
+                .map(this::versDto)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build()); // 404 si Optional vide
+                .orElse(ResponseEntity.notFound().build()); 
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Formation> modifierFormation(@PathVariable Long id, @RequestBody Formation formationDetails) {
-        // Avec un Record, on ne peut pas faire de "set", on recrée une nouvelle instance avec l'ID
+    @Override
+    public ResponseEntity<FormationDto> modifierFormation(@PathVariable Long id, @RequestBody FormationDto formationDetails) {
+       
         Formation formationAMettreAJour = new Formation(
                 id,
-                formationDetails.titre(),
-                formationDetails.dureeJours(),
-                formationDetails.dateDebut(),
-                formationDetails.estCertifiante()
+                formationDetails.getTitre(),
+                formationDetails.getDureeJours(),
+                formationDetails.getDateDebut(),
+                formationDetails.getEstCertifiante()
         );
         
-        // On renvoie l'objet recréé au UseCase
+        
         Formation formationMiseAJour = formationUseCase.creerFormation(formationAMettreAJour);
-        return ResponseEntity.ok(formationMiseAJour);
+        return ResponseEntity.ok(versDto(formationMiseAJour));
     }
 
-    @DeleteMapping("/{id}")
+    @Override
     public ResponseEntity<Void> supprimerFormation(@PathVariable Long id) {
         formationUseCase.supprimerFormation(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private Formation versDomaine(FormationDto dto) {
+        if (dto == null) {
+            return null;
+        }
+        return new Formation(
+                dto.getId(),
+                dto.getTitre(),
+                dto.getDureeJours(),
+                dto.getDateDebut(),
+                dto.getEstCertifiante()
+        );
+    }
+
+    private FormationDto versDto(Formation formation) {
+        if (formation == null) {
+            return null;
+        }
+        return new FormationDto()
+                .id(formation.id())
+                .titre(formation.titre())
+                .dureeJours(formation.dureeJours())
+                .dateDebut(formation.dateDebut())
+                .estCertifiante(formation.estCertifiante());
     }
 }

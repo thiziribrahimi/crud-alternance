@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Optional;
 
-// L'annotation @Component dit à Spring : "C'est toi qui gère cette classe de l'infrastructure"
+
 @Component
 public class FormationDatabaseAdapter implements FormationPersistencePort {
 
@@ -33,7 +33,7 @@ public class FormationDatabaseAdapter implements FormationPersistencePort {
     public List<Formation> recupererToutes() {
         return repository.findAll()
                 .stream()
-                .map(FormationMapper::versDomaine) // On traduit toute la liste
+                .map(FormationMapper::versDomaine) 
                 .toList();
     }
 
